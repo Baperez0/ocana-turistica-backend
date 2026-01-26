@@ -30,7 +30,8 @@ public class ResendEmailService implements EmailService {
 
     @Override
     public void sendEmailVerification(String toEmail, String token) {
-        String verificationUrl = frontendUrl + "/verify-email?token=" + token;
+        // Usar deep link para abrir la app directamente
+        String verificationUrl = "ocanaturistica://verify-email?token=" + token;
         
         String htmlContent = buildEmailVerificationHtml(verificationUrl);
         
@@ -52,7 +53,8 @@ public class ResendEmailService implements EmailService {
 
     @Override
     public void sendPasswordReset(String toEmail, String token) {
-        String resetUrl = frontendUrl + "/reset-password?token=" + token;
+        // Usar deep link para abrir la app directamente
+        String resetUrl = "ocanaturistica://reset-password?token=" + token;
         
         String htmlContent = buildPasswordResetHtml(resetUrl);
         
