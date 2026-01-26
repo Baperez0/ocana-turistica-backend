@@ -127,10 +127,11 @@
             <version>7.6.0</version>
         </dependency>
 
-        <!-- Spring Boot Mail para Gmail SMTP -->
+        <!-- Resend SDK para envío de emails -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
+            <groupId>com.resend</groupId>
+            <artifactId>resend-java</artifactId>
+            <version>3.0.0</version>
         </dependency>
 
         <!-- OpenAPI/Swagger para documentación -->
