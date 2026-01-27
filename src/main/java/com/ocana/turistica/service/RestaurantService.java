@@ -91,6 +91,14 @@ public class RestaurantService {
         dto.setReviewCount(restaurant.getReviewCount());
         dto.setIsVerified(restaurant.getIsVerified());
         dto.setCreatedAt(restaurant.getCreatedAt());
+        
+        // Mapear imágenes
+        if (restaurant.getImages() != null && !restaurant.getImages().isEmpty()) {
+            dto.setImages(restaurant.getImages().stream()
+                .map(img -> img.getImageUrl())
+                .collect(java.util.stream.Collectors.toList()));
+        }
+        
         return dto;
     }
 }

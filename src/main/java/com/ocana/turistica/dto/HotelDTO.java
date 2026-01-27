@@ -30,4 +30,5 @@ public class HotelDTO {
     private Integer reviewCount;
     private Boolean isVerified;
     private LocalDateTime createdAt;
+    private List<String> images;  // Agregado para las imágenes
 }

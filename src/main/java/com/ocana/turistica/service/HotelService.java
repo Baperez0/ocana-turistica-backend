@@ -93,6 +93,14 @@ public class HotelService {
         dto.setReviewCount(hotel.getReviewCount());
         dto.setIsVerified(hotel.getIsVerified());
         dto.setCreatedAt(hotel.getCreatedAt());
+        
+        // Mapear imágenes
+        if (hotel.getImages() != null && !hotel.getImages().isEmpty()) {
+            dto.setImages(hotel.getImages().stream()
+                .map(img -> img.getImageUrl())
+                .collect(java.util.stream.Collectors.toList()));
+        }
+        
         return dto;
     }
 }

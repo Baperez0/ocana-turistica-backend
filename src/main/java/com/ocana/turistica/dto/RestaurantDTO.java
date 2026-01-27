@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,4 +30,5 @@ public class RestaurantDTO {
     private Integer reviewCount;
     private Boolean isVerified;
     private LocalDateTime createdAt;
+    private List<String> images;  // Agregado para las imágenes
 }
