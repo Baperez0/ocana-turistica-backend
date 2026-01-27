@@ -5,5 +5,8 @@ public enum EventCategory {
     MUSIC,
     SPORT,
     GASTRONOMY,
-    RELIGIOUS
+    RELIGIOUS,
+    AGROPECUARIO,
+    FESTIVAL,
+    FERIA
 }
