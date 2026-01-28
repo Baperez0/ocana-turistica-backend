@@ -211,7 +211,10 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
                     Map<String, Object> spotInfo = new HashMap<>();
                     spotInfo.put("id", spot.getId());
                     spotInfo.put("name", spot.getName());
-                    spotInfo.put("mainImage", spot.getMainImage());
+                    // Obtener la primera imagen si existe
+                    if (spot.getImages() != null && !spot.getImages().isEmpty()) {
+                        spotInfo.put("imageUrl", spot.getImages().get(0).getImageUrl());
+                    }
                     dto.setTouristSpot(spotInfo);
                 });
             } else if (type == ReviewableType.HOTEL) {
@@ -219,7 +222,9 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
                     Map<String, Object> hotelInfo = new HashMap<>();
                     hotelInfo.put("id", hotel.getId());
                     hotelInfo.put("name", hotel.getName());
-                    hotelInfo.put("mainImage", hotel.getMainImage());
+                    if (hotel.getImages() != null && !hotel.getImages().isEmpty()) {
+                        hotelInfo.put("imageUrl", hotel.getImages().get(0).getImageUrl());
+                    }
                     dto.setHotel(hotelInfo);
                 });
             } else if (type == ReviewableType.RESTAURANT) {
@@ -227,7 +232,9 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
                     Map<String, Object> restaurantInfo = new HashMap<>();
                     restaurantInfo.put("id", restaurant.getId());
                     restaurantInfo.put("name", restaurant.getName());
-                    restaurantInfo.put("mainImage", restaurant.getMainImage());
+                    if (restaurant.getImages() != null && !restaurant.getImages().isEmpty()) {
+                        restaurantInfo.put("imageUrl", restaurant.getImages().get(0).getImageUrl());
+                    }
                     dto.setRestaurant(restaurantInfo);
                 });
             }
