@@ -182,6 +182,10 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
     }
 
     private ReviewDTO convertToDTO(Review review) {
+        return convertToDTO(review, false);
+    }
+
+    private ReviewDTO convertToDTO(Review review, boolean includeReviewableInfo) {
         ReviewDTO dto = new ReviewDTO();
         dto.setId(review.getId());
         dto.setReviewableType(review.getReviewableType().name());
@@ -195,6 +199,38 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
 
         if (review.getUser() != null) {
             dto.setUser(authService.convertToDTO(review.getUser()));
+        }
+
+        // Incluir información del lugar si se solicita
+        if (includeReviewableInfo) {
+            UUID reviewableId = review.getReviewableId();
+            ReviewableType type = review.getReviewableType();
+
+            if (type == ReviewableType.SPOT) {
+                touristSpotRepository.findById(reviewableId).ifPresent(spot -> {
+                    Map<String, Object> spotInfo = new HashMap<>();
+                    spotInfo.put("id", spot.getId());
+                    spotInfo.put("name", spot.getName());
+                    spotInfo.put("mainImage", spot.getMainImage());
+                    dto.setTouristSpot(spotInfo);
+                });
+            } else if (type == ReviewableType.HOTEL) {
+                hotelRepository.findById(reviewableId).ifPresent(hotel -> {
+                    Map<String, Object> hotelInfo = new HashMap<>();
+                    hotelInfo.put("id", hotel.getId());
+                    hotelInfo.put("name", hotel.getName());
+                    hotelInfo.put("mainImage", hotel.getMainImage());
+                    dto.setHotel(hotelInfo);
+                });
+            } else if (type == ReviewableType.RESTAURANT) {
+                restaurantRepository.findById(reviewableId).ifPresent(restaurant -> {
+                    Map<String, Object> restaurantInfo = new HashMap<>();
+                    restaurantInfo.put("id", restaurant.getId());
+                    restaurantInfo.put("name", restaurant.getName());
+                    restaurantInfo.put("mainImage", restaurant.getMainImage());
+                    dto.setRestaurant(restaurantInfo);
+                });
+            }
         }
 
         return dto;
@@ -241,7 +277,7 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
             .orElseThrow(() -> new ResourceNotFoundException("User", "email", userEmail));
         List<Review> reviews = reviewRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
         return reviews.stream()
-            .map(this::convertToDTO)
+            .map(review -> convertToDTO(review, true))
             .collect(Collectors.toList());
     }
 
