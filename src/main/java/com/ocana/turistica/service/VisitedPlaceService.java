@@ -42,6 +42,12 @@ public class VisitedPlaceService {
             .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public Integer getUserVisitedPlacesCount(String email) {
+        User user = authService.getUserByEmail(email);
+        return visitedPlaceRepository.countByUserId(user.getId());
+    }
+
     @Transactional
     public VisitedPlaceDTO markSpotAsVisited(String email, UUID spotId, String notes) {
         touristSpotRepository.findById(spotId)

@@ -146,7 +146,10 @@ public class TouristSpotService {
         TouristSpot spot = touristSpotRepository.findById(spotId)
             .orElseThrow(() -> new ResourceNotFoundException("TouristSpot", "id", spotId));
 
-        spot.getImages().removeIf(img -> img.getImageUrl().equals(imageUrl));
+        boolean removed = spot.getImages().removeIf(img -> img.getImageUrl().equals(imageUrl));
+        if (!removed) {
+            throw new ResourceNotFoundException("SpotImage", "imageUrl", imageUrl);
+        }
         TouristSpot saved = touristSpotRepository.save(spot);
         return convertToDTO(saved);
     }

@@ -4,6 +4,7 @@ import com.ocana.turistica.model.Review;
 import com.ocana.turistica.model.enums.ReviewableType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
+    @EntityGraph(attributePaths = "user")
     Page<Review> findByReviewableTypeAndReviewableId(
             ReviewableType reviewableType,
             UUID reviewableId,

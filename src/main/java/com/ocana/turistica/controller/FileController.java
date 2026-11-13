@@ -9,10 +9,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/files")
 public class FileController {
+
+    private static final Set<String> ALLOWED_FOLDERS =
+            Set.of("general", "avatars", "spots", "hotels", "restaurants", "reviews");
 
     @Autowired
     private CloudinaryService cloudinaryService;
@@ -28,6 +32,12 @@ public class FileController {
     public ResponseEntity<Map<String, String>> uploadImage(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "folder", defaultValue = "general") String folder) {
+
+        if (!ALLOWED_FOLDERS.contains(folder)) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Carpeta no válida");
+            return ResponseEntity.badRequest().body(error);
+        }
 
         try {
             // Validar tamaño del archivo (max 10MB)
@@ -64,7 +74,7 @@ public class FileController {
      * @return Confirmación de eliminación
      */
     @DeleteMapping("/delete")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','BUSINESS_OWNER')")
     public ResponseEntity<Map<String, String>> deleteImage(@RequestParam("url") String imageUrl) {
         try {
             boolean deleted = cloudinaryService.deleteImage(imageUrl);

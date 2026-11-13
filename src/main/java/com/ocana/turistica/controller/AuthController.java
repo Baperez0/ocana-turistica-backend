@@ -65,6 +65,17 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/resend-verification")
+    public ResponseEntity<Map<String, String>> resendVerification(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.isEmpty()) {
+            throw new BadRequestException("Email es requerido");
+        }
+
+        Map<String, String> response = authService.resendVerificationEmail(email);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/verify-email")
     public ResponseEntity<Map<String, String>> verifyEmail(@RequestParam String token) {
         Map<String, String> response = authService.verifyEmail(token);

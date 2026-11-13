@@ -82,6 +82,7 @@ public class TouristSpot {
     @Column(nullable = false)
     private SpotStatus status = SpotStatus.ACTIVE;
 
+    @org.hibernate.annotations.BatchSize(size = 50)
     @OneToMany(mappedBy = "touristSpot", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("displayOrder ASC")
     private List<SpotImage> images = new ArrayList<>();

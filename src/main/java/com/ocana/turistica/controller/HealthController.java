@@ -36,12 +36,7 @@ public class HealthController {
         response.put("service", "ocana-turistica-backend");
         response.put("environment", "production");
         response.put("timestamp", LocalDateTime.now());
-        
-        Map<String, String> runtime = new HashMap<>();
-        runtime.put("java_version", System.getProperty("java.version"));
-        runtime.put("os", System.getProperty("os.name"));
-        response.put("runtime", runtime);
-        
+
         return ResponseEntity.ok(response);
     }
 }

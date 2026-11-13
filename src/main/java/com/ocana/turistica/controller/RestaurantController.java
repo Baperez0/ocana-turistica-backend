@@ -34,7 +34,7 @@ public class RestaurantController {
             sortBy
         );
 
-        Pageable pageable = PageRequest.of(page, size, sort);
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), sort);
         Page<RestaurantDTO> restaurants = restaurantService.getAllRestaurants(cuisine, priceRange, pageable);
 
         return ResponseEntity.ok(restaurants);
@@ -52,7 +52,7 @@ public class RestaurantController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("name").ascending());
         Page<RestaurantDTO> restaurants = restaurantService.searchRestaurants(q, pageable);
 
         return ResponseEntity.ok(restaurants);

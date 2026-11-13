@@ -84,19 +84,16 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/health", "/ping", "/status", "/actuator/health", "/actuator/info").permitAll()
                 
-                .requestMatchers("/uploads/**").permitAll()
-
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", 
-                               "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
+                               "/api/auth/reset-password", "/api/auth/verify-email",
+                               "/api/auth/resend-verification", "/api/auth/refresh-token").permitAll()
                 
-                .requestMatchers("/api/test/**").permitAll()
-
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/api/categories/**", "/api/spots/**", "/api/hotels/**", 
                                "/api/restaurants/**", "/api/events/**", "/api/search/**", "/api/reviews/**").permitAll()
 
-                .requestMatchers("/api/auth/me", "/api/auth/logout", "/api/auth/refresh-token").authenticated()
+                .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
                 .requestMatchers("/api/users/me/**").authenticated()
                 .requestMatchers("/api/favorites/**", "/api/visited/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/reviews/**").authenticated()

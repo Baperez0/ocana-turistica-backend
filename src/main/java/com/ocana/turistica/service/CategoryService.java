@@ -6,8 +6,6 @@ import com.ocana.turistica.model.Category;
 import com.ocana.turistica.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +20,6 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
 
-    @Cacheable(value = "categories", key = "'all-active'")
     @Transactional(readOnly = true)
     public List<CategoryDTO> getAllCategories() {
         log.debug("Fetching all active categories from database");
@@ -32,7 +29,6 @@ public class CategoryService {
             .collect(Collectors.toList());
     }
 
-    @Cacheable(value = "categories", key = "#id")
     @Transactional(readOnly = true)
     public CategoryDTO getCategoryById(UUID id) {
         log.debug("Fetching category by id: {}", id);
@@ -50,7 +46,6 @@ public class CategoryService {
             .collect(Collectors.toList());
     }
 
-    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryDTO createCategory(CategoryDTO categoryDTO) {
         log.info("Creating new category: {}", categoryDTO.getName());
@@ -69,7 +64,6 @@ public class CategoryService {
         return convertToDTO(savedCategory);
     }
 
-    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public CategoryDTO updateCategory(UUID id, CategoryDTO categoryDTO) {
         log.info("Updating category with id: {}", id);
@@ -89,7 +83,6 @@ public class CategoryService {
         return convertToDTO(updatedCategory);
     }
 
-    @CacheEvict(value = "categories", allEntries = true)
     @Transactional
     public void deleteCategory(UUID id) {
         log.info("Deleting category with id: {}", id);

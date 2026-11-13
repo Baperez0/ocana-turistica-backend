@@ -23,4 +23,6 @@ public interface VisitedPlaceRepository extends JpaRepository<VisitedPlace, UUID
     Optional<VisitedPlace> findByUserIdAndPlaceTypeAndPlaceId(UUID userId, PlaceType placeType, UUID placeId);
 
     boolean existsByUserIdAndPlaceTypeAndPlaceId(UUID userId, PlaceType placeType, UUID placeId);
+
+    int countByUserId(UUID userId);
 }

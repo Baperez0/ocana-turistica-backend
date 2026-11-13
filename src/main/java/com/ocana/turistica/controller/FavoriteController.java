@@ -74,19 +74,8 @@ public class FavoriteController {
             @PathVariable UUID spotId,
             @AuthenticationPrincipal(errorOnInvalidType = false) UserDetails userDetails) {
 
-        // Debug logs
-        System.out.println("=== isSpotFavorite Controller Debug ===");
-        System.out.println("SpotId: " + spotId);
-        System.out.println("UserDetails: " + userDetails);
-        System.out.println("UserDetails is null: " + (userDetails == null));
-        if (userDetails != null) {
-            System.out.println("Username: " + userDetails.getUsername());
-        }
-        System.out.println("=======================================");
-
         // Si no hay usuario autenticado, devolver false en lugar de 401
         if (userDetails == null) {
-            System.out.println("UserDetails is null, returning false");
             return ResponseEntity.ok(Map.of("isFavorite", false));
         }
 

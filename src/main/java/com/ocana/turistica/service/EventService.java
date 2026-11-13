@@ -25,9 +25,6 @@ public class EventService {
     @Autowired
     private EventRepository eventRepository;
 
-    @Autowired
-    private AuthService authService;
-
     private static final List<EventStatus> VISIBLE_STATUSES = Arrays.asList(
         EventStatus.UPCOMING,
         EventStatus.ONGOING
@@ -79,7 +76,11 @@ public class EventService {
         dto.setCreatedAt(event.getCreatedAt());
 
         if (event.getOrganizer() != null) {
-            dto.setOrganizer(authService.convertToDTO(event.getOrganizer()));
+            UserDTO organizerDTO = new UserDTO();
+            organizerDTO.setId(event.getOrganizer().getId());
+            organizerDTO.setName(event.getOrganizer().getName());
+            organizerDTO.setAvatarUrl(event.getOrganizer().getAvatarUrl());
+            dto.setOrganizer(organizerDTO);
         }
 
         return dto;

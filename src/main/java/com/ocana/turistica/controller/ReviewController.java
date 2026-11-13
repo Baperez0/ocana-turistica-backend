@@ -31,7 +31,7 @@ public class ReviewController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("createdAt").descending());
         Page<ReviewDTO> reviews = reviewService.getReviewsBySpot(spotId, pageable);
 
         return ResponseEntity.ok(reviews);
@@ -58,7 +58,7 @@ public class ReviewController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("createdAt").descending());
         Page<ReviewDTO> reviews = reviewService.getReviewsByHotel(hotelId, pageable);
 
         return ResponseEntity.ok(reviews);
@@ -85,7 +85,7 @@ public class ReviewController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("createdAt").descending());
         Page<ReviewDTO> reviews = reviewService.getReviewsByRestaurant(restaurantId, pageable);
 
         return ResponseEntity.ok(reviews);

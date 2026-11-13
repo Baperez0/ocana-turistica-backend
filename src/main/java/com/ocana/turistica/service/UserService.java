@@ -66,8 +66,13 @@ public class UserService {
     }
 
     @Transactional
-    public Map<String, String> deleteAccount(String email) {
+    public Map<String, String> deleteAccount(String email, String currentPassword) {
         User user = authService.getUserByEmail(email);
+
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new BadRequestException("Contraseña actual incorrecta");
+        }
+
         user.setIsActive(false);
         userRepository.save(user);
 

@@ -16,7 +16,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "reviews")
+@Table(name = "reviews", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_reviews_user_place", columnNames = {"user_id", "reviewable_type", "reviewable_id"})
+}, indexes = {
+    @Index(name = "idx_reviews_place", columnList = "reviewable_type, reviewable_id")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

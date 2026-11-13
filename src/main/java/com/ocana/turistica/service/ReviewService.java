@@ -1,6 +1,7 @@
 package com.ocana.turistica.service;
 
 import com.ocana.turistica.dto.ReviewDTO;
+import com.ocana.turistica.dto.UserDTO;
 import com.ocana.turistica.dto.request.CreateReviewRequest;
 import com.ocana.turistica.exception.BadRequestException;
 import com.ocana.turistica.exception.ResourceNotFoundException;
@@ -69,8 +70,9 @@ public class ReviewService {
 
     @Transactional
     public ReviewDTO createReviewForSpot(UUID spotId, String userEmail, CreateReviewRequest request) {
-        //TouristSpot spot = touristSpotRepository.findById(spotId)
-            //.orElseThrow(() -> new ResourceNotFoundException("TouristSpot", "id", spotId));
+        if (!touristSpotRepository.existsById(spotId)) {
+            throw new ResourceNotFoundException("TouristSpot", "id", spotId);
+        }
 
         Review review = createReview(ReviewableType.SPOT, spotId, userEmail, request);
         updateSpotRating(spotId);
@@ -79,8 +81,9 @@ public class ReviewService {
 
     @Transactional
     public ReviewDTO createReviewForHotel(UUID hotelId, String userEmail, CreateReviewRequest request) {
-        //Hotel hotel = hotelRepository.findById(hotelId)
-            //.orElseThrow(() -> new ResourceNotFoundException("Hotel", "id", hotelId));
+        if (!hotelRepository.existsById(hotelId)) {
+            throw new ResourceNotFoundException("Hotel", "id", hotelId);
+        }
 
         Review review = createReview(ReviewableType.HOTEL, hotelId, userEmail, request);
         updateHotelRating(hotelId);
@@ -89,8 +92,9 @@ public class ReviewService {
 
     @Transactional
     public ReviewDTO createReviewForRestaurant(UUID restaurantId, String userEmail, CreateReviewRequest request) {
-        //Restaurant restaurant = restaurantRepository.findById(restaurantId)
-            //.orElseThrow(() -> new ResourceNotFoundException("Restaurant", "id", restaurantId));
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new ResourceNotFoundException("Restaurant", "id", restaurantId);
+        }
 
         Review review = createReview(ReviewableType.RESTAURANT, restaurantId, userEmail, request);
         updateRestaurantRating(restaurantId);
@@ -149,7 +153,7 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
     }
 
     private void updateSpotRating(UUID spotId) {
-        TouristSpot spot = touristSpotRepository.findById(spotId).orElse(null);
+        TouristSpot spot = touristSpotRepository.findWithLockById(spotId).orElse(null);
         if (spot != null) {
             BigDecimal avgRating = reviewRepository.calculateAverageRating(ReviewableType.SPOT, spotId);
             Integer count = reviewRepository.countByReviewableTypeAndReviewableId(ReviewableType.SPOT, spotId);
@@ -160,7 +164,7 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
     }
 
     private void updateHotelRating(UUID hotelId) {
-        Hotel hotel = hotelRepository.findById(hotelId).orElse(null);
+        Hotel hotel = hotelRepository.findWithLockById(hotelId).orElse(null);
         if (hotel != null) {
             BigDecimal avgRating = reviewRepository.calculateAverageRating(ReviewableType.HOTEL, hotelId);
             Integer count = reviewRepository.countByReviewableTypeAndReviewableId(ReviewableType.HOTEL, hotelId);
@@ -171,7 +175,7 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
     }
 
     private void updateRestaurantRating(UUID restaurantId) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId).orElse(null);
+        Restaurant restaurant = restaurantRepository.findWithLockById(restaurantId).orElse(null);
         if (restaurant != null) {
             BigDecimal avgRating = reviewRepository.calculateAverageRating(ReviewableType.RESTAURANT, restaurantId);
             Integer count = reviewRepository.countByReviewableTypeAndReviewableId(ReviewableType.RESTAURANT, restaurantId);
@@ -198,7 +202,12 @@ public Map<String, String> deleteReview(String userEmail, UUID reviewId) {
         dto.setCreatedAt(review.getCreatedAt());
 
         if (review.getUser() != null) {
-            dto.setUser(authService.convertToDTO(review.getUser()));
+            UserDTO userDTO = new UserDTO();
+            userDTO.setId(review.getUser().getId());
+            userDTO.setName(review.getUser().getName());
+            userDTO.setAvatarUrl(review.getUser().getAvatarUrl());
+            userDTO.setIsVerified(review.getUser().getIsVerified());
+            dto.setUser(userDTO);
         }
 
         // Incluir información del lugar si se solicita

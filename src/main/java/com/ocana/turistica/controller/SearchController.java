@@ -23,7 +23,7 @@ public class SearchController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100));
         Page<SearchResultDTO> results = searchService.search(q, type, pageable);
 
         return ResponseEntity.ok(results);

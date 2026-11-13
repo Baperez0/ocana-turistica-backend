@@ -79,6 +79,7 @@ public class Restaurant {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @org.hibernate.annotations.BatchSize(size = 50)
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("displayOrder ASC")
     private List<RestaurantImage> images = new ArrayList<>();

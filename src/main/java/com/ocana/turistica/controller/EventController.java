@@ -27,7 +27,7 @@ public class EventController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("startDate").ascending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("startDate").ascending());
         Page<EventDTO> events;
 
         if (category != null && !category.isEmpty()) {

@@ -8,13 +8,11 @@ import com.ocana.turistica.model.User;
 import com.ocana.turistica.model.enums.UserRole;
 import com.ocana.turistica.repository.UserRepository;
 import com.ocana.turistica.security.JwtTokenProvider;
+import com.ocana.turistica.security.RateLimitingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,8 +31,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
-    private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+    private final RateLimitingService rateLimitingService;
 
     @Value("${security.email-verification-required:true}")
     private boolean emailVerificationRequired;
@@ -45,10 +43,11 @@ public class AuthService {
     @Value("${security.email-verification-token-expiry-hours:24}")
     private int emailVerificationTokenExpiryHours;
 
-    @Transactional
     public AuthResponse register(RegisterRequest request) {
+        String email = request.getEmail().toLowerCase().trim();
+
         // Validar que el email no esté en uso
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(email)) {
             throw new BadRequestException("El email ya está registrado");
         }
 
@@ -57,7 +56,7 @@ public class AuthService {
 
         // Crear nuevo usuario
         User user = new User();
-        user.setEmail(request.getEmail().toLowerCase().trim());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setName(request.getName().trim());
         user.setPhone(request.getPhone() != null ? request.getPhone().trim() : null);
@@ -67,31 +66,30 @@ public class AuthService {
 
         // Generar token de verificación de email si es requerido
         if (emailVerificationRequired) {
-            user.setEmailVerificationToken(UUID.randomUUID().toString());
-            user.setEmailVerificationTokenExpiry(LocalDateTime.now().plusHours(emailVerificationTokenExpiryHours));
+            assignEmailVerificationToken(user);
         }
 
         User savedUser = userRepository.save(user);
 
         // Enviar email de verificación si es requerido
         if (emailVerificationRequired) {
-            try {
-                emailService.sendEmailVerification(savedUser.getEmail(), savedUser.getEmailVerificationToken());
-            } catch (Exception e) {
-                log.error("Error sending verification email to {}: {}", savedUser.getEmail(), e.getMessage());
-                // No fallar el registro por error de email
-            }
+            sendVerificationEmail(savedUser);
+        }
+
+        UserDTO userDTO = convertToDTO(savedUser);
+        log.info("User registered successfully: {}", savedUser.getEmail());
+
+        // Con verificación de email pendiente no se emiten tokens hasta verificar
+        if (emailVerificationRequired) {
+            return new AuthResponse(null, userDTO);
         }
 
         // Generar tokens JWT
         String accessToken = tokenProvider.generateTokenFromUsername(savedUser.getEmail());
         String refreshToken = tokenProvider.generateRefreshToken(savedUser.getEmail());
 
-        UserDTO userDTO = convertToDTO(savedUser);
         AuthResponse response = new AuthResponse(accessToken, userDTO);
         response.setRefreshToken(refreshToken);
-
-        log.info("User registered successfully: {}", savedUser.getEmail());
         return response;
     }
 
@@ -101,6 +99,11 @@ public class AuthService {
         // Buscar usuario por email
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
+
+        // Verificar contraseña (única comparación)
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new BadCredentialsException("Credenciales inválidas");
+        }
 
         // Verificar que el usuario esté activo
         if (!user.getIsActive()) {
@@ -112,20 +115,8 @@ public class AuthService {
             throw new BadRequestException("Email no verificado. Revisa tu bandeja de entrada o solicita un nuevo enlace de verificación.");
         }
 
-        // Verificar contraseña
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadCredentialsException("Credenciales inválidas");
-        }
-
-        // Autenticar con Spring Security
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.getPassword())
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
         // Generar tokens JWT
-        String accessToken = tokenProvider.generateToken(authentication);
+        String accessToken = tokenProvider.generateTokenFromUsername(email);
         String refreshToken = tokenProvider.generateRefreshToken(email);
 
         // Actualizar último login
@@ -178,14 +169,19 @@ public class AuthService {
         log.info("Tokens refreshed for user: {}", email);
         return response;
     }
-    @Transactional
     public Map<String, String> forgotPassword(ForgotPasswordRequest request) {
         String email = request.getEmail().toLowerCase().trim();
         
         // Buscar usuario (no revelar si existe o no por seguridad)
         User user = userRepository.findByEmail(email).orElse(null);
 
-        if (user != null && user.getIsActive()) {
+        boolean enviar = user != null && user.getIsActive();
+        if (enviar && !rateLimitingService.tryConsumeEmail(email)) {
+            log.warn("Límite de correos de recuperación alcanzado para una dirección; no se envía");
+            enviar = false;
+        }
+
+        if (enviar) {
             // Generar token de reset
             String resetToken = UUID.randomUUID().toString();
             user.setPasswordResetToken(resetToken);
@@ -259,6 +255,43 @@ public class AuthService {
         
         log.info("Email verified successfully for user: {}", user.getEmail());
         return response;
+    }
+
+    public Map<String, String> resendVerificationEmail(String email) {
+        String normalizedEmail = email.toLowerCase().trim();
+        // Buscar usuario (no revelar si existe o no por seguridad)
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
+
+        boolean enviar = user != null && !user.getIsVerified();
+        if (enviar && !rateLimitingService.tryConsumeEmail(normalizedEmail)) {
+            log.warn("Límite de correos de verificación alcanzado para una dirección; no se envía");
+            enviar = false;
+        }
+
+        if (enviar) {
+            assignEmailVerificationToken(user);
+            userRepository.save(user);
+            sendVerificationEmail(user);
+        }
+
+        // Siempre devolver el mismo mensaje por seguridad
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Si tu email existe y está pendiente de verificación, recibirás un nuevo enlace");
+        return response;
+    }
+
+    private void assignEmailVerificationToken(User user) {
+        user.setEmailVerificationToken(UUID.randomUUID().toString());
+        user.setEmailVerificationTokenExpiry(LocalDateTime.now().plusHours(emailVerificationTokenExpiryHours));
+    }
+
+    private void sendVerificationEmail(User user) {
+        try {
+            emailService.sendEmailVerification(user.getEmail(), user.getEmailVerificationToken());
+        } catch (Exception e) {
+            log.error("Error sending verification email to {}: {}", user.getEmail(), e.getMessage());
+            // No fallar la operación por error de email
+        }
     }
 
     public UserDTO getCurrentUser(String email) {

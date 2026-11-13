@@ -10,12 +10,16 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class CloudinaryService {
 
     private static final Logger logger = LoggerFactory.getLogger(CloudinaryService.class);
+
+    private static final Set<String> ALLOWED_IMAGE_TYPES =
+            Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
 
     @Autowired
     private Cloudinary cloudinary;
@@ -41,7 +45,7 @@ public class CloudinaryService {
             String contentType = file.getContentType();
             logger.info("Content-Type del archivo: {}", contentType);
 
-            if (contentType == null || !contentType.startsWith("image/")) {
+            if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType)) {
                 logger.error("Tipo de archivo inválido: {}", contentType);
                 throw new IllegalArgumentException("El archivo debe ser una imagen");
             }
@@ -67,8 +71,8 @@ public class CloudinaryService {
                 throw new IllegalStateException("Cloudinary API key no está configurado");
             }
 
-            logger.info("Cloudinary configurado correctamente - Cloud: {}, API Key: {}***", 
-                cloudName, apiKey.substring(0, Math.min(4, apiKey.length())));
+            logger.info("Cloudinary configurado correctamente - Cloud: {}, API Key configurado",
+                cloudName);
 
             // Generar nombre único para el archivo
             String publicId = folder + "/" + UUID.randomUUID().toString();

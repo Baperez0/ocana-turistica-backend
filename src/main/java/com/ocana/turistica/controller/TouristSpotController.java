@@ -1,6 +1,7 @@
 package com.ocana.turistica.controller;
 
 import com.ocana.turistica.dto.TouristSpotDTO;
+import com.ocana.turistica.exception.ResourceNotFoundException;
 import com.ocana.turistica.service.CloudinaryService;
 import com.ocana.turistica.service.TouristSpotService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +45,7 @@ public class TouristSpotController {
             sortBy
         );
 
-        Pageable pageable = PageRequest.of(page, size, sort);
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), sort);
         Page<TouristSpotDTO> spots;
 
         if (categoryId != null) {
@@ -74,7 +75,7 @@ public class TouristSpotController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("createdAt").descending());
         Page<TouristSpotDTO> spots = touristSpotService.getTouristSpotsByCategory(categoryId, pageable);
 
         return ResponseEntity.ok(spots);
@@ -86,7 +87,7 @@ public class TouristSpotController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by("name").ascending());
         Page<TouristSpotDTO> spots = touristSpotService.searchTouristSpots(q, pageable);
 
         return ResponseEntity.ok(spots);
@@ -107,7 +108,7 @@ public class TouristSpotController {
      * Solo usuarios autenticados pueden subir imágenes
      */
     @PostMapping("/{id}/images")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','BUSINESS_OWNER')")
     public ResponseEntity<Map<String, Object>> uploadSpotImage(
             @PathVariable UUID id,
             @RequestParam("file") MultipartFile file,
@@ -158,7 +159,7 @@ public class TouristSpotController {
      * Solo usuarios autenticados pueden eliminar imágenes
      */
     @DeleteMapping("/{id}/images")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN','BUSINESS_OWNER')")
     public ResponseEntity<Map<String, Object>> deleteSpotImage(
             @PathVariable UUID id,
             @RequestParam("imageUrl") String imageUrl,
@@ -182,6 +183,8 @@ public class TouristSpotController {
 
             return ResponseEntity.ok(response);
 
+        } catch (ResourceNotFoundException e) {
+            throw e; // que GlobalExceptionHandler responda 404 y no 500
         } catch (Exception e) {
             Map<String, Object> error = new HashMap<>();
             error.put("error", "Error al eliminar la imagen: " + e.getMessage());

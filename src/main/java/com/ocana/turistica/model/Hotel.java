@@ -68,6 +68,7 @@ public class Hotel {
     @JoinColumn(name = "owner_id")
     private User owner;
 
+    @org.hibernate.annotations.BatchSize(size = 50)
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("displayOrder ASC")
     private List<HotelImage> images = new ArrayList<>();

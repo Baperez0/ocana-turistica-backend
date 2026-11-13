@@ -3,6 +3,7 @@ package com.ocana.turistica.dto.request;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,5 +26,5 @@ public class CreateReviewRequest {
     private String comment;
 
     @Size(max = 10, message = "Maximum 10 images allowed per review")
-    private List<String> images;
+    private List<@Pattern(regexp = "^https://res\\.cloudinary\\.com/.+", message = "URL de imagen no permitida") @Size(max = 500) String> images;
 }

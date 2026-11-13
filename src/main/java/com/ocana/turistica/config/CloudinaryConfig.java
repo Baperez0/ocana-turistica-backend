@@ -38,13 +38,13 @@ public class CloudinaryConfig {
         if (apiKey == null || apiKey.trim().isEmpty()) {
             logger.warn("CLOUDINARY_API_KEY no está configurado");
         } else {
-            logger.info("API Key configurado: {}***", apiKey.substring(0, Math.min(4, apiKey.length())));
+            logger.info("API Key configurado");
         }
         
         if (apiSecret == null || apiSecret.trim().isEmpty()) {
             logger.warn("CLOUDINARY_API_SECRET no está configurado");
         } else {
-            logger.info("API Secret configurado: {}***", apiSecret.substring(0, Math.min(4, apiSecret.length())));
+            logger.info("API Secret configurado");
         }
 
         try {

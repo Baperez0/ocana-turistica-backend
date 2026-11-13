@@ -25,6 +25,15 @@ public class RateLimitingService {
 
     private final Map<String, Bucket> cache = new ConcurrentHashMap<>();
     private final Map<String, Bucket> authCache = new ConcurrentHashMap<>();
+    private final Map<String, Bucket> emailCache = new ConcurrentHashMap<>();
+
+    /**
+     * Verifica si una dirección de email puede recibir otro correo (3 por hora)
+     */
+    public boolean tryConsumeEmail(String email) {
+        if (emailCache.size() > 10_000) emailCache.clear();
+        return emailCache.computeIfAbsent(email, k -> createEmailBucket()).tryConsume(1);
+    }
 
     /**
      * Verifica si una IP puede hacer un request general
@@ -44,6 +53,8 @@ public class RateLimitingService {
      * Obtiene el bucket para requests generales
      */
     private Bucket getBucket(String key, int requestsPerMinute) {
+        // shortcut: vaciar todo al pasar de 10.000 IP reinicia los contadores; cambiar a caché con expiración si hay tráfico real de ese tamaño
+        if (cache.size() > 10_000) cache.clear();
         return cache.computeIfAbsent(key, k -> createBucket(requestsPerMinute));
     }
 
@@ -51,6 +62,7 @@ public class RateLimitingService {
      * Obtiene el bucket para requests de autenticación
      */
     private Bucket getAuthBucket(String key, int requestsPerMinute) {
+        if (authCache.size() > 10_000) authCache.clear();
         return authCache.computeIfAbsent(key, k -> createBucket(requestsPerMinute));
     }
 
@@ -59,6 +71,16 @@ public class RateLimitingService {
      */
     private Bucket createBucket(int requestsPerMinute) {
         Bandwidth limit = Bandwidth.classic(requestsPerMinute, Refill.intervally(requestsPerMinute, Duration.ofMinutes(1)));
+        return Bucket.builder()
+                .addLimit(limit)
+                .build();
+    }
+
+    /**
+     * Crea un bucket de 3 correos por hora
+     */
+    private Bucket createEmailBucket() {
+        Bandwidth limit = Bandwidth.classic(3, Refill.intervally(3, Duration.ofHours(1)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();

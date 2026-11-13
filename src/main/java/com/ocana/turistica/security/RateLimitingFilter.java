@@ -62,14 +62,19 @@ public class RateLimitingFilter extends OncePerRequestFilter {
      * Obtiene la IP real del cliente considerando proxies y load balancers
      */
     private String getClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            return xForwardedFor.split(",")[0].trim();
-        }
-
         String xRealIp = request.getHeader("X-Real-IP");
         if (xRealIp != null && !xRealIp.isEmpty()) {
             return xRealIp;
+        }
+
+        // El último valor de X-Forwarded-For lo añade el proxy; el primero lo puede inventar el cliente
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
+            String[] ips = xForwardedFor.split(",");
+            String last = ips.length > 0 ? ips[ips.length - 1].trim() : "";
+            if (!last.isEmpty()) {
+                return last;
+            }
         }
 
         return request.getRemoteAddr();
