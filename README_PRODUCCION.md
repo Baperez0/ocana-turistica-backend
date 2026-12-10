@@ -33,14 +33,14 @@ CORS_ORIGINS=https://tu-dominio.com,http://localhost:3000
 ### Cloudinary
 ```
 CLOUDINARY_CLOUD_NAME=dknr83uat
-CLOUDINARY_API_KEY=***REMOVED***
-CLOUDINARY_API_SECRET=***REMOVED***
+CLOUDINARY_API_KEY=tu_api_key
+CLOUDINARY_API_SECRET=tu_api_secret
 ```
 
 ### Gmail SMTP
 ```
 GMAIL_USERNAME=usuario@example.com
-GMAIL_APP_PASSWORD=***REMOVED***
+GMAIL_APP_PASSWORD=tu_app_password
 ```
 
 ### Spring Profile
@@ -69,7 +69,7 @@ curl https://tu-app.railway.app/actuator/health
 ```bash
 curl -X POST https://tu-app.railway.app/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"usuario@example.com","password":"***REMOVED***"}'
+  -d '{"email":"usuario@example.com","password":"TuContraseña123"}'
 ```
 
 ## Estructura de Archivos

@@ -89,7 +89,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", 
                                "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
                 
-                .requestMatchers("/api/test/**").permitAll()
 
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
 

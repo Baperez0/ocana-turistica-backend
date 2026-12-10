@@ -1,94 +1,82 @@
-# Backend Ocaña Turística
+<h1 align="center">🗺️ Ocaña Turística — Backend</h1>
 
-API REST para la aplicación móvil de turismo en Ocaña, Norte de Santander.
+<p align="center">API REST de la app de turismo de Ocaña, Norte de Santander (Colombia): lugares, hoteles, restaurantes, eventos, reseñas y favoritos.</p>
 
-## Tecnologías
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" />
+  <img src="https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat-square&logo=springboot&logoColor=white" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white" />
+  <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" />
+  <img src="https://img.shields.io/badge/Cloudinary-3448C5?style=flat-square&logo=cloudinary&logoColor=white" />
+</p>
 
-- **Java 17**
-- **Spring Boot 3.2.0**
-- **PostgreSQL 16**
-- **JWT Authentication**
-- **Cloudinary** (almacenamiento de imágenes)
-- **Gmail SMTP** (envío de emails)
+<p align="center">📱 App móvil: <a href="https://github.com/Baperez0/ocana-turistica-frontend">ocana-turistica-frontend</a></p>
 
-## Características
+---
 
-- ✅ Autenticación con JWT
-- ✅ Gestión de lugares turísticos
-- ✅ Sistema de favoritos
-- ✅ Reseñas y calificaciones
-- ✅ Lugares visitados
-- ✅ Búsqueda y filtros
-- ✅ Geolocalización
-- ✅ Verificación de email
-- ✅ Recuperación de contraseña
+## ✨ Funcionalidades
 
-## Requisitos Locales
+| | |
+|---|---|
+| 🔐 **Autenticación** | Registro, login, refresh token, verificación de email y recuperación de contraseña (JWT + BCrypt) |
+| 📍 **Lugares turísticos** | Listado, detalle, búsqueda, destacados y cercanos por geolocalización |
+| 🏨 **Hoteles y restaurantes** | Catálogo con horarios, imágenes y reseñas |
+| 🎉 **Eventos** | Próximos eventos turísticos |
+| ⭐ **Usuarios** | Reseñas, favoritos, lugares visitados, estadísticas y avatar |
+| 🖼️ **Imágenes** | Subida a Cloudinary |
+| 🛡️ **Seguridad** | Rate limiting con Bucket4j + Redis, CORS configurable, auditoría de eventos |
 
-- Java JDK 17+
-- Maven 3.8+
-- PostgreSQL 16
+## 🧰 Stack
 
-## Instalación Local
+Java 17 · Spring Boot 3.2 (Web, Data JPA, Security, Validation, Actuator) · PostgreSQL · Redis · jjwt · Bucket4j · Cloudinary · Resend / Gmail SMTP · Firebase Admin · springdoc-openapi (Swagger) · Lombok
+
+## 🚀 Ejecutar en local
+
+**Requisitos:** JDK 17+, Maven 3.8+, PostgreSQL 16, Redis.
 
 ```bash
-# Clonar repositorio
-git clone https://github.com/TU_USUARIO/ocana-turistica-backend.git
+git clone https://github.com/Baperez0/ocana-turistica-backend.git
 cd ocana-turistica-backend
-
-# Configurar variables de entorno
-cp .env.example .env
-# Editar .env con tus credenciales
-
-# Compilar
-mvn clean package
-
-# Ejecutar
+cp .env.example .env      # completa tus valores
 mvn spring-boot:run
 ```
 
-## Variables de Entorno
+La API queda en `http://localhost:8080/api` y la documentación Swagger en `http://localhost:8080/swagger-ui.html`.
 
-Ver archivo `.env.example` para la lista completa de variables requeridas.
+### Variables de entorno
 
-## Endpoints Principales
+| Variable | Descripción |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL |
+| `JWT_SECRET` | **Obligatoria.** Clave para firmar tokens (genera una con `openssl rand -base64 64`) |
+| `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION` | Duración de tokens (ms) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Almacenamiento de imágenes |
+| `GMAIL_USERNAME`, `GMAIL_APP_PASSWORD` / `RESEND_API_KEY` | Envío de correos |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Rate limiting |
+| `APP_BASE_URL`, `APP_FRONTEND_URL`, `CORS_ORIGINS` | URLs y CORS |
 
-### Autenticación
-- `POST /api/auth/register` - Registro
-- `POST /api/auth/login` - Login
-- `POST /api/auth/refresh` - Refrescar token
+Ver `.env.example` para la lista completa.
 
-### Lugares Turísticos
-- `GET /api/tourist-spots` - Listar lugares
-- `GET /api/tourist-spots/{id}` - Detalle
-- `GET /api/tourist-spots/search` - Buscar
-- `GET /api/tourist-spots/nearby` - Cercanos
+## 🔌 Endpoints principales
 
-### Favoritos
-- `GET /api/favorites` - Mis favoritos
-- `POST /api/favorites/spots/{id}` - Agregar
-- `DELETE /api/favorites/spots/{id}` - Quitar
+Base: `/api`
 
-### Reseñas
-- `GET /api/reviews/spots/{id}` - Listar
-- `POST /api/reviews/spots/{id}` - Crear
-- `PUT /api/reviews/{id}` - Actualizar
-- `DELETE /api/reviews/{id}` - Eliminar
+| Recurso | Rutas |
+|---|---|
+| Auth | `POST /auth/register` · `/auth/login` · `/auth/refresh-token` · `/auth/forgot-password` · `/auth/reset-password` · `GET /auth/verify-email` |
+| Lugares | `GET /spots` · `/spots/{id}` · `/spots/search` · `/spots/nearby` · `/spots/featured` |
+| Hoteles / Restaurantes | `GET /hotels` · `/restaurants` (mismas variantes que lugares) |
+| Eventos | `GET /events` · `/events/upcoming` |
+| Usuario | `GET /users/me` · `/users/me/favorites` · `/users/me/reviews` · `/users/me/stats` |
+| Búsqueda | `GET /search` |
 
-## Documentación API
+## 📦 Despliegue
 
-Una vez ejecutando, accede a:
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Health Check: `http://localhost:8080/actuator/health`
+Compila con `mvn clean package -DskipTests` y ejecuta con el perfil `prod`:
 
-## Despliegue en Producción
+```bash
+java -jar target/turistica-backend-1.0.0.jar --spring.profiles.active=prod
+```
 
-Ver [README_PRODUCCION.md](README_PRODUCCION.md) para instrucciones detalladas.
-
-## Licencia
-
-Privado - Todos los derechos reservados
-
-## Contacto
-
-Para soporte o consultas sobre el proyecto.
+Incluye `railway.json` para desplegar en Railway. Guía detallada en [`README_PRODUCCION.md`](README_PRODUCCION.md).
